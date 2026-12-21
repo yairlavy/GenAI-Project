@@ -118,14 +118,14 @@ def display_sidebar():
     st.sidebar.caption("Live backend activity stream")
     
     # Retrieve access token from Streamlit URL query params
-    # Usage: http://localhost:8501/?access=admin
+    # Usage: http://localhost:8501/?access=<LOGS_ACCESS_KEY from .env>
     query_params = st.query_params
     access_token = query_params.get("access", None)
     
     try:
         # Pass the access token to the backend API
         params = {"access": access_token} if access_token else {}
-        log_response = requests.get(LOGS_URL, params=params)
+        log_response = requests.get(LOGS_URL, params=params, timeout=10)
         
         if log_response.status_code == 200:
             logs = log_response.json().get("logs", [])
@@ -228,13 +228,14 @@ if user_input:
         "message": user_input,
         "language": selected_lang,  # Sends 'he' or 'en'
         "user_profile": st.session_state.user_profile,
-        "conversation_history": st.session_state.conversation
+        # The API adds "message" itself, so send only what came before it
+        "conversation_history": st.session_state.conversation[:-1]
     }
 
     #Call API
     with st.spinner(t["spinner"]):
         try:
-            response = requests.post(API_URL, json=payload)
+            response = requests.post(API_URL, json=payload, timeout=120)
             response.raise_for_status()
             data = response.json()
 

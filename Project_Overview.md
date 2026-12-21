@@ -103,6 +103,9 @@ AZURE_DI_KEY="your_di_key"
 # Optional: vector store / storage / app settings
 VECTOR_STORE_PATH="./data/vectors"      # local path for embeddings (if used)
 LOG_LEVEL="INFO"
+
+# Key for the developer log view (/logs?access=...). Without it the logs stay closed
+LOGS_ACCESS_KEY="a_long_random_value"
 ```
 
 Security notes:
