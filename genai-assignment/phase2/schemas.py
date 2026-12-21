@@ -19,7 +19,7 @@ class UserProfile(BaseModel):
 
 
 class ChatMessage(BaseModel):
-    role: str  # user, assistant, system
+    role: Literal["user", "assistant"]  # a client must not add system messages
     content: str
 
 

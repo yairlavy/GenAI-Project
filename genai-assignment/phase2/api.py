@@ -1,6 +1,8 @@
 from fastapi import FastAPI, Request
 from pathlib import Path
 import math
+import os
+import secrets
 import time
 
 from phase2.schemas import ChatRequest, ChatResponse
@@ -71,7 +73,7 @@ def search_knowledge(query: str, top_k: int = 3) -> str:
     #Take top K chunks
     top_chunks = [chunk for score, chunk in scored_chunks[:top_k]]
     
-    logger.info(f"Knowledge Search: Found {len(top_chunks)} chunks for query: '{query}'")
+    logger.info(f"Knowledge Search: Found {len(top_chunks)} chunks")  # the question itself may hold medical details
     return "\n\n---\n\n".join(top_chunks)
 
 
@@ -80,7 +82,7 @@ def chat(request: ChatRequest):
     start_time = time.time()
     user_profile = request.user_profile
     
-    logger.info(f"Incoming request | User ID: {user_profile.id_number or 'Unknown'} | Phase: { 'QA' if is_profile_complete(user_profile) else 'Collection' }")
+    logger.info(f"Incoming request | Phase: { 'QA' if is_profile_complete(user_profile) else 'Collection' }")
 
     try:
         #Collect User Info
@@ -165,11 +167,11 @@ def chat(request: ChatRequest):
 @app.get("/logs")
 def get_logs(access: str = None):
     """
-    Returns logs ONLY if the correct access key is provided in the URL.
-    Usage: /logs?access=admin
+    Returns logs ONLY if the access key equals LOGS_ACCESS_KEY from the environment.
+    Without LOGS_ACCESS_KEY the logs are closed to everyone.
     """
-    # Validate the access token. In a production environment, use environment variables for secrets.
-    if access != "admin":
+    expected = os.getenv("LOGS_ACCESS_KEY")
+    if not expected or not access or not secrets.compare_digest(access.encode(), expected.encode()):
         return {"logs": ["Logs Not Available (Access Denied)."]}
     
     # If access is granted, proceed to read the log file
