@@ -1,6 +1,5 @@
 import os
 import json
-import re
 from dotenv import load_dotenv
 from openai import AzureOpenAI
 from phase1.schemas import InjuryFormModel
